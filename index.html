@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12B3AC"><meta name="apple-mobile-web-app-title" content="Darčeky"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Darčeky</title>
+<style>html,body{height:100%;margin:0}body{background:#12B3AC;color:#1C1758;display:grid;place-items:center;font:700 24px/1.4 system-ui,sans-serif;text-align:center}p{max-width:22ch;padding:24px}</style>
+</head><body><p id="t">Chvíľu strpenia…</p>
+<script>
+(async()=>{
+  const say=s=>document.getElementById('t').textContent=s;
+  let k=location.hash.slice(1);
+  try{if(k)localStorage.setItem('k',k);else k=localStorage.getItem('k')||''}catch(e){}
+  if(!k)return say('Odkaz nie je celý. Otvorte ho znova presne tak, ako prišiel.');
+  try{
+    const r=await fetch('g.bin');if(!r.ok)throw 0;
+    const d=new Uint8Array(await r.arrayBuffer());
+    let raw;try{raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+      const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+      raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))}
+    catch(e){try{localStorage.removeItem('k')}catch(e){}return say('Odkaz nie je celý. Otvorte ho znova presne tak, ako prišiel.')}
+    const h=new TextDecoder().decode(raw);document.open();document.write(h);document.close();
+  }catch(e){say('Nepodarilo sa načítať. Skontrolujte internet a obnovte stránku.')}
+})();
+</script></body></html>
